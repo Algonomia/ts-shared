@@ -1,3 +1,0 @@
-[submodule "ci-shared"]
-	path = ci-shared
-	url = ../../ci/ci-shared.git
