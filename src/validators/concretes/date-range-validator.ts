@@ -10,7 +10,6 @@ export interface DateRangeMeta extends BaseMeta {
     minDate?: Date;
     maxDate?: Date;
     with_time?: boolean;
-    year_only?: boolean;
 }
 
 export class AlgoDateRangeValidator extends AValidator<IDateRange | null, DateRangeMeta> {

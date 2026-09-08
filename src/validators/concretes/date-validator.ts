@@ -5,7 +5,6 @@ export interface DateMeta extends BaseMeta {
     minDate?: Date;
     maxDate?: Date;
     with_time?: boolean;
-    year_only?: boolean;
 }
 
 export class AlgoDateValidator extends AValidator<Date | null, DateMeta> {

@@ -31,4 +31,55 @@ describe('NullUndefinedUtils', () => {
             expect(NullUndefinedUtils.isNotNullOrUndefined([])).toBe(true);
         });
     });
+
+    describe('areSomeNullOrUndefined', () => {
+        it('returns true when at least one value is null or undefined', () => {
+            expect(NullUndefinedUtils.areSomeNullOrUndefined([1, null, 2])).toBe(true);
+            expect(NullUndefinedUtils.areSomeNullOrUndefined([undefined])).toBe(true);
+        });
+        it('returns false when no value is null or undefined', () => {
+            expect(NullUndefinedUtils.areSomeNullOrUndefined([0, '', false, {}, []])).toBe(false);
+        });
+        it('returns false for an empty array', () => {
+            expect(NullUndefinedUtils.areSomeNullOrUndefined([])).toBe(false);
+        });
+        it('only checks the first level', () => {
+            expect(NullUndefinedUtils.areSomeNullOrUndefined([1, [null]])).toBe(false);
+        });
+    });
+    describe('areAllNullOrUndefined', () => {
+        it('returns true when every value is null or undefined', () => {
+            expect(NullUndefinedUtils.areAllNullOrUndefined([null, undefined, null])).toBe(true);
+        });
+        it('returns false when at least one value is defined', () => {
+            expect(NullUndefinedUtils.areAllNullOrUndefined([null, 0])).toBe(false);
+            expect(NullUndefinedUtils.areAllNullOrUndefined([undefined, ''])).toBe(false);
+        });
+        it('returns true for an empty array', () => {
+            expect(NullUndefinedUtils.areAllNullOrUndefined([])).toBe(true);
+        });
+        it('only checks the first level', () => {
+            expect(NullUndefinedUtils.areAllNullOrUndefined([null, [null]])).toBe(false);
+        });
+    });
+    describe('notSomeNullOrUndefined', () => {
+        it('returns true when no value is null or undefined', () => {
+            expect(NullUndefinedUtils.notSomeNullOrUndefined([0, '', false, {}, []])).toBe(true);
+            expect(NullUndefinedUtils.notSomeNullOrUndefined([])).toBe(true);
+        });
+        it('returns false when at least one value is null or undefined', () => {
+            expect(NullUndefinedUtils.notSomeNullOrUndefined([1, null])).toBe(false);
+            expect(NullUndefinedUtils.notSomeNullOrUndefined([1, undefined])).toBe(false);
+        });
+    });
+    describe('notAllNullOrUndefined', () => {
+        it('returns true when at least one value is defined', () => {
+            expect(NullUndefinedUtils.notAllNullOrUndefined([null, 0])).toBe(true);
+            expect(NullUndefinedUtils.notAllNullOrUndefined([undefined, ''])).toBe(true);
+        });
+        it('returns false when every value is null or undefined', () => {
+            expect(NullUndefinedUtils.notAllNullOrUndefined([null, undefined])).toBe(false);
+            expect(NullUndefinedUtils.notAllNullOrUndefined([])).toBe(false);
+        });
+    });
 });

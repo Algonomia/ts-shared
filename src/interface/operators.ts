@@ -44,7 +44,8 @@ export enum EOperatorId {
     SUM_WHEN_TRUE = "sum_when_true",
     CONCAT = "concat",
     CONCAT_WHEN_TRUE = "concat_when_true",
-    NEXT_MD_AFTER = "next_md_after",
+    DAY_BEFORE = "day_before",
+    NEXT_MD_EOD_AFTER = "next_md_eod_after",
     DATE_FROM = "date_from",
     EXTRACT_DAY = "extract_day",
     EXTRACT_MONTH = "extract_month",
@@ -490,17 +491,31 @@ export class OperatorExt extends AEnhancedEnumFactory {
         })
     );
 
-    private static nextMdAfter = new OperatorExt(
-        EOperatorId.NEXT_MD_AFTER,
+    private static dayBefore = new OperatorExt(
+        EOperatorId.DAY_BEFORE,
         EOperatorGroups.DATE_MANIPULATION,
         '',
-        'Next dd/mm after date',
+        'Day before',
+        1,
+        1,
+        EBaseTypes.Date,
+        EBaseTypes.Date,
+        ((arg: string) => {
+            return `Day before ${arg}`;
+        })
+    );
+
+    private static nextMdEodAfter = new OperatorExt(
+        EOperatorId.NEXT_MD_EOD_AFTER,
+        EOperatorGroups.DATE_MANIPULATION,
+        '',
+        'Next dd/mm after date (through end of day)',
         2,
         2,
         [EBaseTypes.Date, EBaseTypes.DayMonth],
         EBaseTypes.Date,
         ((date: string, dayMonth: string) => {
-            return `${dayMonth} following ${date}`;
+            return `${dayMonth} following ${date}, through end of day`;
         })
     );
 

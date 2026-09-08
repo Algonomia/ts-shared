@@ -284,8 +284,8 @@ describe('OperatorExt', () => {
             expect(result).toEqual([EBaseTypes.String, EBaseTypes.String]);
         });
 
-        it('should_return_date_and_day_month_for_next_md_after', () => {
-            const op = OperatorExt.getById(EOperatorId.NEXT_MD_AFTER) as OperatorExt;
+        it('should_return_date_and_day_month_for_next_md_eod_after', () => {
+            const op = OperatorExt.getById(EOperatorId.NEXT_MD_EOD_AFTER) as OperatorExt;
             const result = op.computeExpectedInputs(EBaseTypes.Date);
             expect(result).toEqual([EBaseTypes.Date, EBaseTypes.DayMonth]);
         });
@@ -450,14 +450,14 @@ describe('OperatorExt', () => {
             expect(result).toEqual([EBaseTypes.Date, EBaseTypes.Numeric, EBaseTypes.Period]);
         });
 
-        it('should_return_date_for_next_md_after_with_no_args', () => {
-            const op = OperatorExt.getById(EOperatorId.NEXT_MD_AFTER) as OperatorExt;
+        it('should_return_date_for_next_md_eod_after_with_no_args', () => {
+            const op = OperatorExt.getById(EOperatorId.NEXT_MD_EOD_AFTER) as OperatorExt;
             const result = op.computePossibleNextInputs(EBaseTypes.Date);
             expect(result).toEqual([EBaseTypes.Date]);
         });
 
-        it('should_return_day_month_for_next_md_after_with_one_arg', () => {
-            const op = OperatorExt.getById(EOperatorId.NEXT_MD_AFTER) as OperatorExt;
+        it('should_return_day_month_for_next_md_eod_after_with_one_arg', () => {
+            const op = OperatorExt.getById(EOperatorId.NEXT_MD_EOD_AFTER) as OperatorExt;
             const dateArg = _tagValue('some_date', EBaseTypes.Date);
             const result = op.computePossibleNextInputs(EBaseTypes.Date, dateArg);
             expect(result).toEqual([EBaseTypes.DayMonth]);
