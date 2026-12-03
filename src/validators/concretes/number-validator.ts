@@ -1,18 +1,19 @@
-import {AValidator, BaseMeta} from '../validators.abstract';
+import type { IBaseMeta} from '../validators.abstract';
+import {AValidator} from '../validators.abstract';
 import {NullUndefinedUtils} from '../../utils/null-undefined';
-import isNullOrUndefined = NullUndefinedUtils.isNullOrUndefined;
+const { isNullOrUndefined } = NullUndefinedUtils;
 import {EValidatorType} from '../EValidatorType';
 
-export interface NumberMeta extends BaseMeta {
+export interface INumberMeta extends IBaseMeta {
     min?: number;
     max?: number;
     icon?: string;
 }
 
-export class AlgoNumberValidator extends AValidator<number | null, NumberMeta> {
-    readonly validator_type: EValidatorType = EValidatorType.number;
+export class AlgoNumberValidator extends AValidator<number | null, INumberMeta> {
+    readonly validatorType: EValidatorType = EValidatorType.Number;
 
-    constructor(meta: NumberMeta = {}) {
+    constructor(meta: INumberMeta = {}) {
         super(meta);
 
         if (meta.required) {
@@ -28,17 +29,19 @@ export class AlgoNumberValidator extends AValidator<number | null, NumberMeta> {
 }
 
 export class AlgoPercentageValidator extends AlgoNumberValidator {
-    readonly validator_type = EValidatorType.bounded_number;
+    override readonly validatorType = EValidatorType.BoundedNumber;
 
-    constructor(meta: BaseMeta) {
+    constructor(meta: IBaseMeta) {
         super({...meta, min: 0, max: 100});
     }
 }
 
 function _valueRequired(v?: number | null): null | {required: boolean} {
-    if (isNullOrUndefined(v)) return {
-        required: true
-    };
+    if (isNullOrUndefined(v)) {
+        return {
+            required: true
+        };
+    }
     return null
 }
 

@@ -2,18 +2,18 @@ import { z } from 'zod';
 import { ABothWaysDTO } from './two-ways-dto';
 
 const TestSchema = z.object({ id: z.number(), name: z.string() });
-type Back = z.infer<typeof TestSchema>;
-interface Front { label: string; }
+type TBack = z.infer<typeof TestSchema>;
+interface IFront { label: string; }
 
-class TestBothWaysDTO extends ABothWaysDTO<Back, Front, typeof TestSchema> {
+class TestBothWaysDTO extends ABothWaysDTO<TBack, IFront, typeof TestSchema> {
     readonly uri = '/test';
     protected __schema = TestSchema;
-    protected __toFront(xs: Back[]): Front[] {
+    protected __toFront(xs: TBack[]): IFront[] {
         return xs.map(x => ({ label: `${x.id}-${x.name}` }));
     }
-    protected __toBack(xs: Front[]): Back[] {
+    protected __toBack(xs: IFront[]): TBack[] {
         return xs.map(x => {
-            const [id, name] = x.label.split('-');
+            const [id, name] = x.label.split('-') as [string, string];
             return { id: Number(id), name };
         });
     }
@@ -33,10 +33,10 @@ describe('ABothWaysDTO', () => {
         });
 
         it('returns empty array when schema validation fails', () => {
-            jest.spyOn(console, 'error').mockImplementation();
-            const result = dto.toFront([{ id: 'bad' } as any]);
+            vi.spyOn(console, 'error').mockImplementation(() => undefined);
+            const result = dto.toFront([{ id: 'bad' } as never]);
             expect(result).toEqual([]);
-            (console.error as jest.Mock).mockRestore();
+            vi.mocked(console.error).mockRestore();
         });
     });
 
@@ -47,10 +47,10 @@ describe('ABothWaysDTO', () => {
         });
 
         it('returns empty array when output fails validation', () => {
-            jest.spyOn(console, 'error').mockImplementation();
+            vi.spyOn(console, 'error').mockImplementation(() => undefined);
             const result = dto.toBack([{ label: 'bad' }]);
             expect(result).toEqual([]);
-            (console.error as jest.Mock).mockRestore();
+            vi.mocked(console.error).mockRestore();
         });
     });
 

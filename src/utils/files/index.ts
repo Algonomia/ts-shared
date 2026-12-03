@@ -1,3 +1,3 @@
 export {FileExtensions} from './file-extension';
 export {FileMetaService} from './file-meta';
-export {FileUnits, FileUtils} from './files';
+export {type TFileUnits, FileUtils} from './files';

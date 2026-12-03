@@ -4,23 +4,28 @@ import { AlgoMonoListValidator } from './list-validators/mono-list-validator';
 import { ConstantValidator } from './constant-validator';
 import { ValidatorGroup } from '../validators.abstract';
 
+interface IAvailability {
+    availability: string | null;
+    value: string | null;
+}
+
 const REASONS = ['NotMentioned', 'NotSpecified', 'NotApplicable'];
 
 function makeValidator() {
-    return new AlgoChooseValidator<any>({
+    return new AlgoChooseValidator<IAvailability>({
         toggleText: 'Absent',
         isOn: (c) => !!c && c.availability !== 'Available',
         off: {
-            validator: new ValidatorGroup<any>({
+            validator: new ValidatorGroup<IAvailability>({
                 value: new AlgoStringValidator({ required: true }),
-                availability: new ConstantValidator('Available'),
+                availability: new ConstantValidator<string | null>('Available'),
             }),
             onActivate: (c) => ({ availability: 'Available', value: c?.value ?? null }),
         },
         on: {
-            validator: new ValidatorGroup<any>({
+            validator: new ValidatorGroup<IAvailability>({
                 availability: new AlgoMonoListValidator<string, string>({ list: REASONS, required: true }),
-                value: new ConstantValidator(null),
+                value: new ConstantValidator<string | null>(null),
             }),
             onActivate: () => ({ availability: null, value: null }),
         },

@@ -1,5 +1,5 @@
 import { ArrayUtils } from '../arrays';
-import { IFileMeta, IFileWithUUID } from '../../interface';
+import type { IFileMeta, IFileWithUUID } from '../../interface';
 
 export class FileMetaService {
 
@@ -13,11 +13,11 @@ export class FileMetaService {
         return malwareScan;
     }
 
-    public static getFileDsFromFileUuids(file_uuids: string[], sortedFileData: IFileMeta[]) {
+    public static getFileDsFromFileUuids(fileUuids: string[], sortedFileData: IFileMeta[]) {
         const files: IFileWithUUID[] = [];
-        file_uuids.forEach(uuid => {
+        fileUuids.forEach(uuid => {
             const fileD = ArrayUtils.findWithBinarySearch(sortedFileData, uuid, (x, y) => ArrayUtils.STANDARD_GENERAL_COMPARATOR(x.uuid, y));
-            if (!!fileD) {
+            if (fileD) {
                 files.push({uuid: fileD.uuid, name: fileD.name, size: fileD.size, extension: fileD.extension});
             }
         });

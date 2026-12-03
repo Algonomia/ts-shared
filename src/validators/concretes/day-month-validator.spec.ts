@@ -1,5 +1,5 @@
 import { AlgoDayMonthValidator } from './day-month-validator';
-import { EMonth } from '../../interface/months.interface';
+import { EMonth } from '../../complex-values/sub-dates/months.interface';
 
 describe('AlgoDayMonthValidator', () => {
     const v = new AlgoDayMonthValidator({ required: true });

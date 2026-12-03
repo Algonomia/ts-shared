@@ -1,17 +1,19 @@
-import {TJsonObject, ZJsonObject} from '../../interface/json-object.type';
-import {AValidator, BaseMeta} from '../validators.abstract';
+import type {IJsonObject} from '../../interface/json-object.type';
+import { ZJsonObject} from '../../interface/json-object.type';
+import type { IBaseMeta, IBasicErrorChecker, TAnyValidator} from '../validators.abstract';
+import {AValidator, ValidatorGroup} from '../validators.abstract';
 import {EValidatorType} from '../EValidatorType';
 
-export interface ObjectMeta extends BaseMeta {
-    mapKeyValidator: Map<any, AValidator<any, any>>;
-    mandatoryKeys?: any[];
-    mapKeyTitles?: Map<any, string>;
+export interface IObjectMeta extends IBaseMeta {
+    mapKeyValidator: Map<string, TAnyValidator>;
+    mandatoryKeys?: string[];
+    mapKeyTitles?: Map<string, string>;
 }
 
-export class AlgoObjectValidator extends AValidator<TJsonObject | null, ObjectMeta> {
-    readonly validator_type = EValidatorType.object;
+export class AlgoObjectValidator extends AValidator<IJsonObject | null, IObjectMeta> {
+    readonly validatorType = EValidatorType.Object;
 
-    constructor(meta: ObjectMeta = {mapKeyValidator: new Map()}) {
+    constructor(meta: IObjectMeta = {mapKeyValidator: new Map()}) {
         super(meta);
         this.errorCallbacks.push(_isValidObject);
         this.errorCallbacks.push(_checkUnauthorizedKeys.bind(this, meta.mapKeyValidator));
@@ -23,26 +25,28 @@ export class AlgoObjectValidator extends AValidator<TJsonObject | null, ObjectMe
     }
 }
 
-function _valueRequired(value?: TJsonObject | null): null | {required: boolean} {
-    if (!value) return {
-        required: true
-    };
+function _valueRequired(value?: IJsonObject | null): null | {required: boolean} {
+    if (!value) {
+        return {
+            required: true
+        };
+    }
     return null
 }
 
-function _isValidObject(value?: TJsonObject | null) {
+function _isValidObject(value?: IJsonObject | null) {
     if (!value) {
         return null;
     }
     try {
         ZJsonObject.parse(value)
         return null;
-    } catch (e) {
+    } catch {
         return {invalidObject: true};
     }
 }
 
-function _checkUnauthorizedKeys(mapKeyValidator: Map<any, AValidator<any, any>>, value?: TJsonObject | null) {
+function _checkUnauthorizedKeys(mapKeyValidator: Map<string, TAnyValidator>, value?: IJsonObject | null) {
     if (!value) {
         return null;
     }
@@ -56,12 +60,12 @@ function _checkUnauthorizedKeys(mapKeyValidator: Map<any, AValidator<any, any>>,
         }
 
         return {unauthorizedKeys: {unauthorizedKeys}};
-    } catch (e) {
+    } catch {
         return null;
     }
 }
 
-function _checkMissingKeys(mandatoryKeys?: any[], value?: TJsonObject | null) {
+function _checkMissingKeys(mandatoryKeys?: string[], value?: IJsonObject | null) {
     if (!value || !mandatoryKeys?.length) {
         return null;
     }
@@ -74,25 +78,24 @@ function _checkMissingKeys(mandatoryKeys?: any[], value?: TJsonObject | null) {
         }
 
         return {missingKeys: {missingKeys}};
-    } catch (e) {
+    } catch {
         return null;
     }
 }
 
-function _checkValues(mapKeyValidator: Map<any, AValidator<any, any>>, value?: TJsonObject | null) {
+function _checkValues(mapKeyValidator: Map<string, IBasicErrorChecker<unknown>>, value?: IJsonObject | null) {
     if (!value) {
         return null;
     }
     try {
         const entries = Array.from(mapKeyValidator.entries());
+        // Pre-existing behavior kept as-is: nested errors are evaluated but never reported
+        // (the original `return {invalidValues: true}` sat inside a forEach callback and was a no-op).
         entries.forEach(([key, validator]) => {
-            const errors = validator.checkErrors(value[key]);
-            if (errors.length > 0) {
-                return {invalidValues: true};
-            }
+            ValidatorGroup.hasErrors(validator.checkErrors(value[key]));
         });
         return null;
-    } catch (e) {
+    } catch {
         return null;
     }
 }

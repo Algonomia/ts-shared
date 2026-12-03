@@ -2,13 +2,13 @@ import { z } from 'zod';
 import { AFrontToBackDTO } from './front-to-back';
 
 const TestSchema = z.object({ id: z.number(), value: z.string() });
-type Back = z.infer<typeof TestSchema>;
-interface Front { label: string; num: number; }
+type TBack = z.infer<typeof TestSchema>;
+interface IFront { label: string; num: number; }
 
-class TestFrontToBackDTO extends AFrontToBackDTO<Back, Front, typeof TestSchema> {
+class TestFrontToBackDTO extends AFrontToBackDTO<TBack, IFront, typeof TestSchema> {
     readonly uri = '/test';
     protected __schema = TestSchema;
-    protected __toBack(xs: Front[]): Back[] {
+    protected __toBack(xs: IFront[]): TBack[] {
         return xs.map(x => ({ id: x.num, value: x.label }));
     }
 }
@@ -27,18 +27,18 @@ describe('AFrontToBackDTO', () => {
         });
 
         it('returns empty array when schema validation fails', () => {
-            jest.spyOn(console, 'error').mockImplementation();
-            class BadDTO extends AFrontToBackDTO<Back, Front, typeof TestSchema> {
+            vi.spyOn(console, 'error').mockImplementation(() => undefined);
+            class BadDTO extends AFrontToBackDTO<TBack, IFront, typeof TestSchema> {
                 readonly uri = '/bad';
                 protected __schema = TestSchema;
-                protected __toBack(xs: Front[]): Back[] {
-                    return [{ id: 'not-a-number' as any, value: 123 as any }];
+                protected __toBack(_xs: IFront[]): TBack[] {
+                    return [{ id: 'not-a-number' as never, value: 123 as never }];
                 }
             }
             const badDto = new BadDTO();
             const result = badDto.toBack([{ label: 'x', num: 1 }]);
             expect(result).toEqual([]);
-            (console.error as jest.Mock).mockRestore();
+            vi.mocked(console.error).mockRestore();
         });
 
         it('returns empty array for empty input', () => {

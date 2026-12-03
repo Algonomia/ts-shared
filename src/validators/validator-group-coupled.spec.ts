@@ -4,24 +4,24 @@ import { AlgoChooseValidator } from './concretes/choose-validator';
 import { AlgoMonoListValidator } from './concretes/list-validators/mono-list-validator';
 import { ConstantValidator } from './concretes/constant-validator';
 
-type Form = { availability: string | null; value?: any; notes?: string };
+interface IForm { availability: string | null; value?: string | null; notes?: string }
 
 const REASONS = ['NotMentioned', 'NotSpecified', 'NotApplicable'];
 
 function makeChoose() {
-    return new AlgoChooseValidator<Form>({
+    return new AlgoChooseValidator<IForm>({
         isOn: (c) => !!c && c.availability !== 'Available',
         off: {
-            validator: new ValidatorGroup<any>({
+            validator: new ValidatorGroup<IForm>({
                 value: new AlgoStringValidator({ required: true }),
-                availability: new ConstantValidator('Available'),
+                availability: new ConstantValidator<string | null>('Available'),
             }),
             onActivate: (c) => ({ availability: 'Available', value: c?.value ?? null }),
         },
         on: {
-            validator: new ValidatorGroup<any>({
+            validator: new ValidatorGroup<IForm>({
                 availability: new AlgoMonoListValidator<string, string>({ list: REASONS, required: true }),
-                value: new ConstantValidator(null),
+                value: new ConstantValidator<string | null | undefined>(null),
             }),
             onActivate: () => ({ availability: null, value: null }),
         },
@@ -30,7 +30,7 @@ function makeChoose() {
 
 describe('ValidatorGroup cross validators', () => {
     function makeGroup() {
-        return new ValidatorGroup<Form>(
+        return new ValidatorGroup<IForm>(
             { notes: new AlgoStringValidator({ required: true }) },
             [makeChoose()]
         );
@@ -59,7 +59,7 @@ describe('ValidatorGroup cross validators', () => {
     });
 
     it('carries cross validators through createFromValidatorGroup', () => {
-        const merged = ValidatorGroup.createFromValidatorGroup<Form>(makeGroup());
+        const merged = ValidatorGroup.createFromValidatorGroup<IForm>(makeGroup());
         expect(merged.crossValidators).toHaveLength(1);
         expect(ValidatorGroup.hasErrors(merged.checkErrors({ availability: 'Available', value: '', notes: 'n' }))).toBe(true);
     });

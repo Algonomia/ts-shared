@@ -1,16 +1,17 @@
-import {AValidator, BaseMeta} from '../validators.abstract';
+import type { IBaseMeta} from '../validators.abstract';
+import {AValidator} from '../validators.abstract';
 import {NullUndefinedUtils} from '../../utils/null-undefined';
-import isNullOrUndefined = NullUndefinedUtils.isNullOrUndefined;
+const { isNullOrUndefined } = NullUndefinedUtils;
 import {EValidatorType} from '../EValidatorType';
 
-export interface RateMeta extends BaseMeta {
+export interface IRateMeta extends IBaseMeta {
     maxRate: number;
 }
 
-export class AlgoRateValidator extends AValidator<number | null, RateMeta> {
-    readonly validator_type = EValidatorType.rate;
+export class AlgoRateValidator extends AValidator<number | null, IRateMeta> {
+    readonly validatorType = EValidatorType.Rate;
 
-    constructor(meta: RateMeta = {maxRate: 5}) {
+    constructor(meta: IRateMeta = {maxRate: 5}) {
         super(meta);
 
         if (meta.required) {
@@ -21,9 +22,11 @@ export class AlgoRateValidator extends AValidator<number | null, RateMeta> {
 }
 
 function _valueRequired(value?: number | null): null | {required: boolean} {
-    if (!value) return {
-        required: true
-    };
+    if (!value) {
+        return {
+            required: true
+        };
+    }
     return null
 }
 

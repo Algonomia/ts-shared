@@ -1,0 +1,11 @@
+FROM node:24 AS installed
+WORKDIR /lib
+COPY package.json package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm npm ci --ignore-scripts
+
+FROM installed AS built
+COPY . .
+RUN npx tsc -p tsconfig.build.json && npx tsc-alias -p tsconfig.build.json --resolve-full-paths
+
+FROM scratch AS dist
+COPY --from=built /lib/dist /dist/

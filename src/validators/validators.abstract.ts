@@ -1,8 +1,8 @@
-import {EValidatorErrors} from './errors.abstract';
-import {EValidatorType} from './EValidatorType';
-import {ECrossValidatorType} from './ECrossValidatorType';
+import type {EValidatorErrors} from './errors.abstract';
+import type {EValidatorType} from './EValidatorType';
+import type {ECrossValidatorType} from './ECrossValidatorType';
 
-export interface BaseMeta {
+export interface IBaseMeta {
     label?: string;
     placeholder?: string;
     hint?: string;
@@ -10,23 +10,23 @@ export interface BaseMeta {
     colSpan?: number;
 }
 
-export type ValidatorError = Partial<{[key in EValidatorErrors]: any}> | null;
+export type TValidatorError = Partial<Record<EValidatorErrors, unknown>> | null;
 
-export type TGroupErrors<T extends Record<string, any> = Record<string, any>> = {
-    members: [Extract<keyof T, string>, ValidatorError[]][];
-    cross: ValidatorError[];
-};
-
-export type TCheckErrors = ValidatorError[] | TGroupErrors<any>;
-
-export interface BasicErrorChecker<T> {
-    checkErrors: (x?: T) => TCheckErrors
+export interface IGroupErrors<T extends object = Record<string, unknown>> {
+    members: [Extract<keyof T, string>, TValidatorError[]][];
+    cross: TValidatorError[];
 }
 
-export abstract class AValidator<T, M extends BaseMeta> implements BasicErrorChecker<T> {
-    abstract readonly validator_type: EValidatorType;
+export type TCheckErrors = TValidatorError[] | IGroupErrors<never>;
 
-    errorCallbacks: ((x?: T) => ValidatorError)[] = [];
+export interface IBasicErrorChecker<T> {
+    checkErrors(x?: T): TCheckErrors;
+}
+
+export abstract class AValidator<T, M extends IBaseMeta> implements IBasicErrorChecker<T> {
+    abstract readonly validatorType: EValidatorType;
+
+    errorCallbacks: ((x?: T) => TValidatorError)[] = [];
     constructor(readonly meta: M) {}
 
     checkErrors(x?: T) {
@@ -34,19 +34,21 @@ export abstract class AValidator<T, M extends BaseMeta> implements BasicErrorChe
     }
 }
 
-export abstract class ACrossValidator<T> implements BasicErrorChecker<T> {
-    abstract readonly validator_type: ECrossValidatorType;
-    abstract readonly meta: BaseMeta;
-    abstract memberValidators(): Record<string, AValidator<any, any>>;
+export type TAnyValidator = AValidator<never, IBaseMeta>;
+
+export abstract class ACrossValidator<T> implements IBasicErrorChecker<T> {
+    abstract readonly validatorType: ECrossValidatorType;
+    abstract readonly meta: IBaseMeta;
+    abstract memberValidators(): Record<string, TAnyValidator>;
     abstract checkErrors(x?: T): TCheckErrors;
 }
 
-type TValidatorMap<T extends Record<string, any>> = {
-    [K in keyof T]?: AValidator<T[K], any>;
+type TValidatorMap<T extends object> = {
+    [K in keyof T]?: AValidator<T[K], IBaseMeta>;
 };
 
-export class ValidatorGroup<T extends Record<string, any>> implements BasicErrorChecker<T> {
-    static createFromValidatorGroup<S extends Record<string, any>>(...validatorGroups: ValidatorGroup<S>[]) {
+export class ValidatorGroup<T extends object> implements IBasicErrorChecker<T> {
+    static createFromValidatorGroup<S extends object>(...validatorGroups: ValidatorGroup<S>[]) {
         return new ValidatorGroup<S>(
             Object.assign({}, ...validatorGroups.map(group => group.validatorMap)),
             validatorGroups.flatMap(group => group.crossValidators)
@@ -54,10 +56,10 @@ export class ValidatorGroup<T extends Record<string, any>> implements BasicError
     }
 
     private _validatorMap: TValidatorMap<T> = {};
-    private _crossValidators: ACrossValidator<any>[] = [];
+    private _crossValidators: ACrossValidator<unknown>[] = [];
 
-    constructor(validatorMap: TValidatorMap<T> = {}, crossValidators: ACrossValidator<any>[] = []) {
-        (Object.entries(validatorMap) as [keyof T, AValidator<T[keyof T], any>][]).forEach(([key, value]) => {
+    constructor(validatorMap: TValidatorMap<T> = {}, crossValidators: ACrossValidator<unknown>[] = []) {
+        (Object.entries(validatorMap) as [keyof T, AValidator<T[keyof T], IBaseMeta>][]).forEach(([key, value]) => {
             this._validatorMap[key] = value;
         });
         this._crossValidators = [...crossValidators];
@@ -67,12 +69,12 @@ export class ValidatorGroup<T extends Record<string, any>> implements BasicError
         return {...this._validatorMap};
     }
 
-    get crossValidators(): ACrossValidator<any>[] {
+    get crossValidators(): ACrossValidator<unknown>[] {
         return [...this._crossValidators];
     }
 
-    checkErrors(keyValues?: T): TGroupErrors<T> {
-        const members: [Extract<keyof T, string>, ValidatorError[]][] = [];
+    checkErrors(keyValues?: T): IGroupErrors<T> {
+        const members: [Extract<keyof T, string>, TValidatorError[]][] = [];
         for (const key in this._validatorMap) {
             const errs = this._validatorMap[key]?.checkErrors(keyValues ? keyValues[key] : undefined) ?? [];
             if (errs.length > 0) {
@@ -82,7 +84,7 @@ export class ValidatorGroup<T extends Record<string, any>> implements BasicError
         return {members, cross: this.crossErrors(keyValues)};
     }
 
-    crossErrors(keyValues?: T): ValidatorError[] {
+    crossErrors(keyValues?: T): TValidatorError[] {
         return this._crossValidators.flatMap(validator => ValidatorGroup.collectErrors(validator.checkErrors(keyValues)));
     }
 
@@ -90,7 +92,7 @@ export class ValidatorGroup<T extends Record<string, any>> implements BasicError
         return ValidatorGroup.collectErrors(e).length > 0;
     }
 
-    static collectErrors(e: TCheckErrors): ValidatorError[] {
+    static collectErrors(e: TCheckErrors): TValidatorError[] {
         if (Array.isArray(e)) {
             return e.filter(x => !!x);
         }

@@ -1,1 +1,1 @@
-export {TimeUtils, TimeUnit} from './time';
+export {TimeUtils, ETimeUnit} from './time';

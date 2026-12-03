@@ -1,34 +1,35 @@
-import {ACrossValidator, AValidator, BaseMeta, BasicErrorChecker, TCheckErrors, ValidatorGroup} from '../validators.abstract';
+import type { IBaseMeta, IBasicErrorChecker, TAnyValidator, TCheckErrors} from '../validators.abstract';
+import {ACrossValidator, ValidatorGroup} from '../validators.abstract';
 import {ECrossValidatorType} from '../ECrossValidatorType';
 import {EValidatorErrors} from '../errors.abstract';
 
-export interface ChooseBranch<C> {
-    validator: BasicErrorChecker<any>;
+export interface IChooseBranch<C> {
+    validator: IBasicErrorChecker<unknown>;
     onActivate: (composite: C | null) => C;
 }
 
-export interface ChooseMeta<C> extends BaseMeta {
+export interface IChooseMeta<C> extends IBaseMeta {
     toggleText?: string;
     isOn: (composite?: C | null) => boolean;
-    on: ChooseBranch<C>;
-    off: ChooseBranch<C>;
+    on: IChooseBranch<C>;
+    off: IChooseBranch<C>;
 }
 
 export class AlgoChooseValidator<C> extends ACrossValidator<C | null> {
-    readonly validator_type = ECrossValidatorType.choose;
+    readonly validatorType = ECrossValidatorType.Choose;
 
-    constructor(readonly meta: ChooseMeta<C>) {
+    constructor(readonly meta: IChooseMeta<C>) {
         super();
     }
 
     checkErrors(composite?: C | null): TCheckErrors {
         const branch = this.meta.isOn(composite) ? this.meta.on : this.meta.off;
-        const errs = ValidatorGroup.collectErrors(branch.validator.checkErrors(composite as any));
-        return errs.length > 0 ? [{[EValidatorErrors.invalidValues]: errs}] : [];
+        const errs = ValidatorGroup.collectErrors(branch.validator.checkErrors(composite));
+        return errs.length > 0 ? [{[EValidatorErrors.InvalidValues]: errs}] : [];
     }
 
-    memberValidators(): Record<string, AValidator<any, any>> {
-        const result: Record<string, AValidator<any, any>> = {};
+    memberValidators(): Record<string, TAnyValidator> {
+        const result: Record<string, TAnyValidator> = {};
         [this.branchValidators(false), this.branchValidators(true)].forEach(branch => {
             Object.entries(branch).forEach(([key, validator]) => {
                 if (!(key in result)) {
@@ -39,12 +40,12 @@ export class AlgoChooseValidator<C> extends ACrossValidator<C | null> {
         return result;
     }
 
-    branchValidators(on: boolean): Record<string, AValidator<any, any>> {
-        const branch = on ? this.meta.on : this.meta.off;
+    branchValidators(isOn: boolean): Record<string, TAnyValidator> {
+        const branch = isOn ? this.meta.on : this.meta.off;
         if (!(branch.validator instanceof ValidatorGroup)) {
             return {};
         }
-        const result: Record<string, AValidator<any, any>> = {};
+        const result: Record<string, TAnyValidator> = {};
         Object.entries(branch.validator.validatorMap).forEach(([key, validator]) => {
             if (validator) {
                 result[key] = validator;

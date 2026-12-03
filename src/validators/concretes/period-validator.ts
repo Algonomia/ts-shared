@@ -1,16 +1,18 @@
-import {IPeriod, PeriodUtils} from '../../utils/periods';
-import {AValidator, BaseMeta} from '../validators.abstract';
+import type {IPeriod} from '../../complex-values/periods/periods';
+import { PeriodUtils} from '../../complex-values/periods/periods';
+import type { IBaseMeta} from '../validators.abstract';
+import {AValidator} from '../validators.abstract';
 import {EValidatorType} from '../EValidatorType';
 
-export interface PeriodMeta extends BaseMeta {
+export interface IPeriodMeta extends IBaseMeta {
     placeholder_2?: string;
     placeholder_3?: string;
 }
 
-export class AlgoPeriodValidator extends AValidator<Partial<IPeriod> | null, PeriodMeta> {
-    readonly validator_type = EValidatorType.period;
+export class AlgoPeriodValidator extends AValidator<Partial<IPeriod> | null, IPeriodMeta> {
+    readonly validatorType = EValidatorType.Period;
 
-    constructor(meta: PeriodMeta = {}) {
+    constructor(meta: IPeriodMeta = {}) {
         super(meta);
         if (meta.required) {
             this.errorCallbacks.push(_valueRequired)
@@ -20,9 +22,11 @@ export class AlgoPeriodValidator extends AValidator<Partial<IPeriod> | null, Per
 }
 
 function _valueRequired(value?: Partial<IPeriod> | null): null | {required: boolean} {
-    if (!value) return {
-        required: true
-    };
+    if (!value) {
+        return {
+            required: true
+        };
+    }
     return null
 }
 
@@ -33,7 +37,7 @@ function _schemaValidator(value?: Partial<IPeriod> | null) {
     try {
         PeriodUtils.ZPeriod.parse(value)
         return null;
-    } catch (e) {
+    } catch {
         return {invalidPeriod: true};
     }
 }

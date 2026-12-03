@@ -10,8 +10,8 @@ describe('ValidatorErrors', () => {
         });
 
         it('each instance has a text property', () => {
-            const all = ValidatorErrors.getAllAvailables();
-            all.forEach((entry: any) => {
+            const all = ValidatorErrors.getAllAvailables() as ValidatorErrors[];
+            all.forEach(entry => {
                 expect(typeof entry.text).toBe('string');
                 expect(entry.text.length).toBeGreaterThan(0);
             });
@@ -20,12 +20,12 @@ describe('ValidatorErrors', () => {
 
     describe('getErrorFromId', () => {
         it('returns the text for a known error', () => {
-            const result = ValidatorErrors.getErrorFromId(EValidatorErrors.required as any);
+            const result = ValidatorErrors.getErrorFromId(EValidatorErrors.Required);
             expect(result).toBe('Shared.ValidatorErrors.required');
         });
 
         it('returns default text for an unknown id', () => {
-            const result = ValidatorErrors.getErrorFromId('nonexistent' as any);
+            const result = ValidatorErrors.getErrorFromId('nonexistent' as never);
             expect(result).toBe('Shared.ValidatorErrors.default');
         });
     });

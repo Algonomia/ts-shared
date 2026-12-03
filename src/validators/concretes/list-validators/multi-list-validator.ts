@@ -1,13 +1,14 @@
 import {AValidator} from '../../validators.abstract';
-import {ListMeta, listValueRequired, restrictToList} from './common';
+import type {IListMeta} from './common';
+import { listValueRequired, restrictToList} from './common';
 import {NullUndefinedUtils} from '../../../utils/null-undefined';
-import isNullOrUndefined = NullUndefinedUtils.isNullOrUndefined;
+const { isNullOrUndefined } = NullUndefinedUtils;
 import {EValidatorType} from '../../EValidatorType';
 
-export class AlgoMultiListValidator<T, ID> extends AValidator<T[] | T | null, ListMeta<T, ID>> {
-    readonly validator_type = EValidatorType.multi_qcm;
+export class AlgoMultiListValidator<T, ID> extends AValidator<T[] | T | null, IListMeta<T, ID>> {
+    readonly validatorType = EValidatorType.MultiQcm;
 
-    constructor(meta: ListMeta<T, ID> = {list: []}) {
+    constructor(meta: IListMeta<T, ID> = {list: []}) {
         super(meta);
         if (meta.required) {
             this.errorCallbacks.push(listValueRequired);

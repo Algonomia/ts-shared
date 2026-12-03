@@ -1,5 +1,5 @@
 import {ObjectUtils} from './object-utils';
-import {TJsonObject, TJsonValue} from '../interface/json-object.type';
+import type {IJsonObject, TJsonValue} from '../interface/json-object.type';
 
 describe('ObjectUtils', () => {
     describe('isObject', () => {
@@ -72,8 +72,8 @@ describe('ObjectUtils', () => {
             const original = {a: {b: {c: 3}}};
             const copy = ObjectUtils.deepCopy(original);
             expect(copy).toEqual(original);
-            expect((copy as TJsonObject).a).not.toBe(original.a);
-            expect(((copy as TJsonObject).a as TJsonObject).b).not.toBe(original.a.b);
+            expect((copy as IJsonObject)['a']).not.toBe(original.a);
+            expect(((copy as IJsonObject)['a'] as IJsonObject)['b']).not.toBe(original.a.b);
         });
 
         it('should_deep_copy_array', () => {
@@ -88,14 +88,14 @@ describe('ObjectUtils', () => {
             const original = {items: [1, 2, 3], nested: {arr: [4, 5]}};
             const copy = ObjectUtils.deepCopy(original);
             expect(copy).toEqual(original);
-            expect((copy as TJsonObject).items).not.toBe(original.items);
-            expect(((copy as TJsonObject).nested as TJsonObject).arr).not.toBe(original.nested.arr);
+            expect((copy as IJsonObject)['items']).not.toBe(original.items);
+            expect(((copy as IJsonObject)['nested'] as IJsonObject)['arr']).not.toBe(original.nested.arr);
         });
 
         it('should_not_mutate_original_when_copy_is_modified', () => {
             const original = {a: {b: 1}};
-            const copy = ObjectUtils.deepCopy(original) as TJsonObject;
-            (copy.a as TJsonObject).b = 999;
+            const copy = ObjectUtils.deepCopy(original) as IJsonObject;
+            (copy['a'] as IJsonObject)['b'] = 999;
             expect(original.a.b).toBe(1);
         });
     });

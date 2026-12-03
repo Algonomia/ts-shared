@@ -1,4 +1,5 @@
-import {AValidator, BaseMeta} from '../validators.abstract';
+import type { IBaseMeta} from '../validators.abstract';
+import {AValidator} from '../validators.abstract';
 import {EValidatorType} from '../EValidatorType';
 
 export interface IDateRange {
@@ -6,16 +7,16 @@ export interface IDateRange {
     end: Date;
 }
 
-export interface DateRangeMeta extends BaseMeta {
+export interface IDateRangeMeta extends IBaseMeta {
     minDate?: Date;
     maxDate?: Date;
     with_time?: boolean;
 }
 
-export class AlgoDateRangeValidator extends AValidator<IDateRange | null, DateRangeMeta> {
-    readonly validator_type = EValidatorType.date_range;
+export class AlgoDateRangeValidator extends AValidator<IDateRange | null, IDateRangeMeta> {
+    readonly validatorType = EValidatorType.DateRange;
 
-    constructor(meta: DateRangeMeta = {}) {
+    constructor(meta: IDateRangeMeta = {}) {
         super(meta);
         if (meta.required) {
             this.errorCallbacks.push(_valueRequired);

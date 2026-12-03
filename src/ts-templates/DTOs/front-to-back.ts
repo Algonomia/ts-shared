@@ -1,4 +1,4 @@
-import {z} from 'zod';
+import type {z} from 'zod';
 
 export abstract class AFrontToBackDTO<B, F, TSchema extends z.ZodType<B>> {
     abstract readonly uri: string;

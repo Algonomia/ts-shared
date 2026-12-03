@@ -1,15 +1,17 @@
-import {IDayMonth, SubdateUtils} from '../../utils/sub-dates';
-import {AValidator, BaseMeta} from '../validators.abstract';
+import type {IDayMonth} from '../../complex-values/sub-dates/sub-dates';
+import { SubdateUtils} from '../../complex-values/sub-dates/sub-dates';
+import type { IBaseMeta} from '../validators.abstract';
+import {AValidator} from '../validators.abstract';
 import {EValidatorType} from '../EValidatorType';
 
-export interface DayMonthMeta extends BaseMeta {
+export interface IDayMonthMeta extends IBaseMeta {
     placeholder_2?: string;
 }
 
-export class AlgoDayMonthValidator extends AValidator<Partial<IDayMonth> | null, DayMonthMeta> {
-    readonly validator_type = EValidatorType.day_month;
+export class AlgoDayMonthValidator extends AValidator<Partial<IDayMonth> | null, IDayMonthMeta> {
+    readonly validatorType = EValidatorType.DayMonth;
 
-    constructor(meta: DayMonthMeta = {}) {
+    constructor(meta: IDayMonthMeta = {}) {
         super(meta);
         if (meta.required) {
             this.errorCallbacks.push(_valueRequired)
@@ -19,9 +21,11 @@ export class AlgoDayMonthValidator extends AValidator<Partial<IDayMonth> | null,
 }
 
 function _valueRequired(value?: Partial<IDayMonth> | null): null | {required: boolean} {
-    if (!value) return {
-        required: true
-    };
+    if (!value) {
+        return {
+            required: true
+        };
+    }
     return null
 }
 
@@ -32,7 +36,7 @@ function _schemaValidator(value?: Partial<IDayMonth> | null): {invalidSubDate: t
     try {
         SubdateUtils.ZDayMonth.parse(value)
         return null;
-    } catch (e) {
+    } catch {
         return {invalidSubDate: true};
     }
 }

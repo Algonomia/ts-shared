@@ -1,7 +1,7 @@
-import * as countries from 'i18n-iso-countries';
-import fr from 'i18n-iso-countries/langs/fr.json';
-import en from 'i18n-iso-countries/langs/en.json';
-import {Alpha2Code} from 'i18n-iso-countries';
+import countries from 'i18n-iso-countries';
+import fr from 'i18n-iso-countries/langs/fr.json' with {type: 'json'};
+import en from 'i18n-iso-countries/langs/en.json' with {type: 'json'};
+import type {Alpha2Code} from 'i18n-iso-countries';
 
 
 countries.registerLocale(fr);
@@ -20,11 +20,11 @@ export class CountriesUtils {
         return countries.getName(iso2 as Alpha2Code, lang) ?? '';
     }
 
-    static containsAll(list_iso2: string[]) {
-        if (CountriesUtils.iso2List.length !== list_iso2.length) {
+    static containsAll(listIso2: string[]) {
+        if (CountriesUtils.iso2List.length !== listIso2.length) {
             return false;
         }
         const iso2Set = this.iso2Set;
-        return list_iso2.every(x => iso2Set.has(x));
+        return listIso2.every(x => iso2Set.has(x));
     }
 }

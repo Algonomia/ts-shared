@@ -1,7 +1,7 @@
 import z from "zod";
 
-export type TJsonValue = string | number | boolean | null | TJsonObject | TJsonValue[];
-export type TJsonObject = { [key: string]: TJsonValue };
+export type TJsonValue = string | number | boolean | null | IJsonObject | TJsonValue[];
+export interface IJsonObject { [key: string]: TJsonValue }
 
 export const ZJsonValue: z.ZodType<TJsonValue> = z.lazy(() =>
     z.union([
@@ -14,6 +14,6 @@ export const ZJsonValue: z.ZodType<TJsonValue> = z.lazy(() =>
     ])
 );
 
-export const ZJsonObject: z.ZodType<TJsonObject> = z.lazy(() =>
+export const ZJsonObject: z.ZodType<IJsonObject> = z.lazy(() =>
     z.record(z.string(), ZJsonValue)
 );

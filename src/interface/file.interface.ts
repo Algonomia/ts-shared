@@ -2,8 +2,8 @@ import {z} from 'zod';
 
 export interface IFile {
     name: string;
-    extension?: string;
-    size?: number;
+    extension?: string | undefined;
+    size?: number | undefined;
 }
 
 export interface IFileWithUUID extends IFile {

@@ -1,6 +1,6 @@
 import { AlgoPeriodValidator } from './period-validator';
-import { EPeriodUnit } from '../../interface/period-units.interface';
-import { EDayCountType } from '../../interface/day-counts.interface';
+import { EPeriodUnit } from '../../complex-values/periods/period-units.interface';
+import { EDayCountType } from '../../complex-values/periods/day-counts.interface';
 
 describe('AlgoPeriodValidator', () => {
     describe('required', () => {
@@ -25,7 +25,7 @@ describe('AlgoPeriodValidator', () => {
         it('should reject a period with invalid unit', () => {
             const errors = v.checkErrors({
                 value: 30,
-                unit: 'InvalidUnit' as any,
+                unit: 'InvalidUnit' as never,
                 dayCountType: EDayCountType.Default,
             });
             expect(errors).toContainEqual({ invalidPeriod: true });
@@ -35,7 +35,7 @@ describe('AlgoPeriodValidator', () => {
             const errors = v.checkErrors({
                 unit: EPeriodUnit.Months,
                 dayCountType: EDayCountType.Default,
-            } as any);
+            } as never);
             expect(errors).toContainEqual({ invalidPeriod: true });
         });
 

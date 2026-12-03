@@ -3,5 +3,10 @@
     "compilerOptions": {
         "types": ["node"]
     },
-    "exclude": ["**/*.spec.ts", "**/*.test.ts"]
+    "exclude": [
+        "**/*.spec.ts",
+        "**/*.test.ts",
+        "src/complex-values/resolver/_benchmark.ts",
+        "src/complex-values/resolver/_generate-golden-tests.ts"
+    ]
 }

@@ -1,4 +1,4 @@
-import {z} from 'zod';
+import type {z} from 'zod';
 
 export abstract class ABackToFrontDTO<B, F, TSchema extends z.ZodType<B>> {
     abstract readonly uri: string;
@@ -8,7 +8,7 @@ export abstract class ABackToFrontDTO<B, F, TSchema extends z.ZodType<B>> {
     toFront(bs: B[]): F[] {
         try {
             const parsed: B[] = [];
-            const errors: any[] = [];
+            const errors: unknown[] = [];
             bs.forEach(b => {
                 try {
                     parsed.push(this.__schema.parse(b));
@@ -22,7 +22,7 @@ export abstract class ABackToFrontDTO<B, F, TSchema extends z.ZodType<B>> {
             } else {
                 return this.__toFront(parsed);
             }
-        } catch (e) {
+        } catch {
             console.error('Error On fetching data, contact administrator\n');
             return [];
         }

@@ -1,3 +1,3 @@
 export enum ECrossValidatorType {
-    choose = 'choose'
+    Choose = 'choose'
 }

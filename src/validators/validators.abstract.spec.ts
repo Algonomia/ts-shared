@@ -47,7 +47,7 @@ describe('ValidatorGroup', () => {
             });
 
             const merged = ValidatorGroup.createFromValidatorGroup(group1, group2);
-            const errors = merged.checkErrors({ name: '', age: null as any });
+            const errors = merged.checkErrors({ name: '', age: null as never });
 
             expect(errors.members).toHaveLength(2);
         });

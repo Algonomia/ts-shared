@@ -1,21 +1,23 @@
-import {FileUnits, FileUtils} from '../../utils/files/files';
-import {AValidator, BaseMeta} from '../validators.abstract';
+import type {TFileUnits} from '../../utils/files/files';
+import { FileUtils} from '../../utils/files/files';
+import type { IBaseMeta} from '../validators.abstract';
+import {AValidator} from '../validators.abstract';
 import {EValidatorType} from '../EValidatorType';
 
-export interface FileMeta extends BaseMeta {
+export interface IFileValidatorMeta extends IBaseMeta {
     extensions?: string[];
     multiple?: boolean;
     maxSize?: number;
-    maxSizeUnit?: FileUnits;
+    maxSizeUnit?: TFileUnits;
 }
 
-export abstract class AlgoFileValidator<TFile> extends AValidator<TFile[], FileMeta> {
+export abstract class AAlgoFileValidator<TFile> extends AValidator<TFile[], IFileValidatorMeta> {
     protected abstract __getName(f: TFile): string;
     protected abstract __getSize(f: TFile): number;
 
-    readonly validator_type = EValidatorType.file;
+    readonly validatorType = EValidatorType.File;
 
-    constructor(meta: FileMeta) {
+    constructor(meta: IFileValidatorMeta) {
         super(meta);
         if (meta.required) {
             this.errorCallbacks.push(this._filesRequired.bind(this));
@@ -29,13 +31,15 @@ export abstract class AlgoFileValidator<TFile> extends AValidator<TFile[], FileM
     }
 
     private _filesRequired(value?: TFile[]): null | {required: boolean} {
-        if (!value || (Array.isArray(value) && value.length === 0)) return {
-            required: true
-        };
+        if (!value || (Array.isArray(value) && value.length === 0)) {
+            return {
+                required: true
+            };
+        }
         return null
     }
 
-    private _maxFileSize(maxSize: number, maxSizeUnit?: FileUnits, files?: TFile[]): { maxSizeExceeded: TFile[] } | null {
+    private _maxFileSize(maxSize: number, maxSizeUnit?: TFileUnits, files?: TFile[]): { maxSizeExceeded: TFile[] } | null {
         if (!maxSize) {
             return null;
         }
@@ -44,7 +48,7 @@ export abstract class AlgoFileValidator<TFile> extends AValidator<TFile[], FileM
         }
         const byteMaxSize = FileUtils.getByteSize(maxSize, maxSizeUnit);
         const bigFiles = files.filter(f => this.__getSize(f) > byteMaxSize);
-        return !!bigFiles.length ? { maxSizeExceeded: bigFiles } : null;
+        return bigFiles.length ? { maxSizeExceeded: bigFiles } : null;
     }
 
     private _checkAllowedExtension(extensions: string[], files?: TFile[]) {
@@ -61,11 +65,11 @@ export abstract class AlgoFileValidator<TFile> extends AValidator<TFile[], FileM
             return !accepts.includes(extension);
         });
 
-        return !!badFiles.length ? { forbiddenExtension: {badFiles: badFiles, allowedExtensions: extensions} } : null;
+        return badFiles.length ? { forbiddenExtension: {badFiles: badFiles, allowedExtensions: extensions} } : null;
     }
 }
 
-export class AlgoBrowserFileValidator extends AlgoFileValidator<File> {
+export class AlgoBrowserFileValidator extends AAlgoFileValidator<File> {
     protected __getName(f: File) {
         return f.name;
     }
@@ -80,7 +84,7 @@ export interface IMulterFile {
     size: number;
 }
 
-export class AlgoMulterFileValidator extends AlgoFileValidator<IMulterFile> {
+export class AlgoMulterFileValidator extends AAlgoFileValidator<IMulterFile> {
     protected __getName(f: IMulterFile) {
         return f.originalname;
     }

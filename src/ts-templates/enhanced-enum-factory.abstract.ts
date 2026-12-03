@@ -11,7 +11,7 @@ export abstract class AEnhancedEnumFactory<ID = _TEnhancedEnumId> {
         return this._classId;
     }
 
-    private static _availableEnhancedEnumsMap: Map<_TClassId, unknown[]> = new Map();
+    private static _availableEnhancedEnumsMap = new Map<_TClassId, unknown[]>();
 
     private static get _availableEnhancedEnums(): AEnhancedEnumFactory[] {
         const classId = this._classId;

@@ -31,7 +31,7 @@ describe('LanguagesUtils', () => {
             const name = LanguagesUtils.getLanguageName('fr');
             expect(typeof name).toBe('string');
             expect(name.length).toBeGreaterThan(0);
-            expect(name[0]).toBe(name[0].toUpperCase());
+            expect(name[0]).toBe(name[0]?.toUpperCase());
         });
 
         it('returns the code itself for an unsupported code', () => {

@@ -1,136 +1,158 @@
-export enum TimeUnit {
-    milliseconds = 'milliseconds',
-    seconds = 'seconds',
-    minutes = 'minutes',
-    hours = 'hours',
-    days = 'days',
-    weeks = 'weeks'
+export enum ETimeUnit {
+    Milliseconds = 'milliseconds',
+    Seconds = 'seconds',
+    Minutes = 'minutes',
+    Hours = 'hours',
+    Days = 'days',
+    Weeks = 'weeks'
 }
 
-export namespace TimeUtils {
-    export const days_in_week = 7;
-    export const hours_in_day = 24;
-    export const minutes_in_hour = 60;
-    export const seconds_in_minute = 60;
-    export const ms_in_seconds = 1000;
-    export const seconds_in_ms = 0.001;
+const DAYS_IN_WEEK = 7;
+const HOURS_IN_DAY = 24;
+const MINUTES_IN_HOUR = 60;
+const SECONDS_IN_MINUTE = 60;
+const MS_IN_SECONDS = 1000;
+const SECONDS_IN_MS = 0.001;
 
-    export const minutes_in_day = minutes_in_hour * hours_in_day;
-    export const minutes_in_week = days_in_week * minutes_in_day;
+const MINUTES_IN_DAY = MINUTES_IN_HOUR * HOURS_IN_DAY;
+const MINUTES_IN_WEEK = DAYS_IN_WEEK * MINUTES_IN_DAY;
 
-    export const seconds_in_hour = seconds_in_minute * minutes_in_hour;
-    export const seconds_in_day = seconds_in_hour * hours_in_day;
-    export const seconds_in_week = seconds_in_day * days_in_week;
+const SECONDS_IN_HOUR = SECONDS_IN_MINUTE * MINUTES_IN_HOUR;
+const SECONDS_IN_DAY = SECONDS_IN_HOUR * HOURS_IN_DAY;
+const SECONDS_IN_WEEK = SECONDS_IN_DAY * DAYS_IN_WEEK;
 
-    export const ms_in_minute = ms_in_seconds * seconds_in_minute;
-    export const ms_in_hour = ms_in_minute * minutes_in_hour;
-    export const ms_in_day = ms_in_hour * hours_in_day;
-    export const ms_in_week = ms_in_day * days_in_week;
+const MS_IN_MINUTE = MS_IN_SECONDS * SECONDS_IN_MINUTE;
+const MS_IN_HOUR = MS_IN_MINUTE * MINUTES_IN_HOUR;
+const MS_IN_DAY = MS_IN_HOUR * HOURS_IN_DAY;
+const MS_IN_WEEK = MS_IN_DAY * DAYS_IN_WEEK;
 
-    export function toMs(time?: number, timeUnit?: TimeUnit) {
-        if (!time || !timeUnit) {
-            return time;
-        }
-        switch (timeUnit) {
-            case TimeUnit.milliseconds: return time;
-            case TimeUnit.seconds: return ms_in_seconds * time;
-            case TimeUnit.minutes: return ms_in_minute * time;
-            case TimeUnit.hours: return ms_in_hour * time;
-            case TimeUnit.days: return ms_in_day * time;
-            case TimeUnit.weeks: return ms_in_week * time;
-        }
+function toMs(time?: number, timeUnit?: ETimeUnit) {
+    if (!time || !timeUnit) {
         return time;
     }
-
-    export function toSecs(time?: number, timeUnit?: TimeUnit) {
-        if (!time || !timeUnit) {
-            return time;
-        }
-        switch (timeUnit) {
-            case TimeUnit.milliseconds: return Math.floor(seconds_in_ms * time);
-            case TimeUnit.seconds: return time;
-            case TimeUnit.minutes: return seconds_in_minute * time;
-            case TimeUnit.hours: return seconds_in_hour * time;
-            case TimeUnit.days: return seconds_in_day * time;
-            case TimeUnit.weeks: return seconds_in_week * time;
-        }
-        return time;
-    }
-
-    export function toMinutes(time?: number, timeUnit?: TimeUnit) {
-        if (!time || !timeUnit) {
-            return time;
-        }
-        switch (timeUnit) {
-            case TimeUnit.milliseconds: return Math.floor(time / ms_in_minute);
-            case TimeUnit.seconds: return Math.floor(time / seconds_in_minute);
-            case TimeUnit.minutes: return time;
-            case TimeUnit.hours: return time * minutes_in_hour;
-            case TimeUnit.days: return time * minutes_in_day;
-            case TimeUnit.weeks: return time * minutes_in_week;
-        }
-    }
-
-    export function toMinutesAndSeconds(time?: number, timeUnit: TimeUnit = TimeUnit.milliseconds) {
-        if (!time) {
-            return { minutes: 0, seconds: 0 };
-        }
-
-        const minutes = toMinutes(time, timeUnit)!;
-        const seconds = toOverflowSecsFromMinute(time, timeUnit)!;
-
-        return { minutes, seconds };
-    }
-
-    export function toOverflowSecsFromMinute(time?: number, timeUnit: TimeUnit = TimeUnit.milliseconds) {
-        if (!time || !timeUnit) {
-            return time;
-        }
-        return toSecs(time, timeUnit)! % seconds_in_minute;
-    }
-
-    export function computeTimeDiffInDay(timestamp: number) {
-        const singular = {
-            second: 'Shared.PeriodUnit.Singular.Second',
-            minute: 'Shared.PeriodUnit.Singular.Minute',
-            hour: 'Shared.PeriodUnit.Singular.Hour',
-            day: 'Shared.PeriodUnit.Singular.Day',
-        };
-
-        const plural = {
-            second: 'Shared.PeriodUnit.Plural.Seconds',
-            minute: 'Shared.PeriodUnit.Plural.Minutes',
-            hour: 'Shared.PeriodUnit.Plural.Hours',
-            day: 'Shared.PeriodUnit.Plural.Days',
-        };
-
-        const diffMs = Math.abs(timestamp - Date.now());
-
-        const seconds = Math.floor(diffMs / TimeUtils.ms_in_seconds);
-        const minutes = Math.floor(diffMs / TimeUtils.ms_in_minute);
-        const hours = Math.floor(diffMs / TimeUtils.ms_in_hour);
-        const days = Math.floor(diffMs / TimeUtils.ms_in_day);
-
-        if (days >= 1) {
-            return {
-                number: days,
-                text: days > 1 ? plural.day : singular.day
-            };
-        } else if (hours >= 1) {
-            return {
-                number: hours,
-                text: hours > 1 ? plural.hour : singular.hour
-            };
-        } else if (minutes >= 1) {
-            return {
-                number: minutes,
-                text: minutes > 1 ? plural.minute : singular.minute
-            };
-        } else {
-            return {
-                number: seconds,
-                text: seconds > 1 ? plural.second : singular.second
-            };
-        }
+    switch (timeUnit) {
+        case ETimeUnit.Milliseconds: return time;
+        case ETimeUnit.Seconds: return MS_IN_SECONDS * time;
+        case ETimeUnit.Minutes: return MS_IN_MINUTE * time;
+        case ETimeUnit.Hours: return MS_IN_HOUR * time;
+        case ETimeUnit.Days: return MS_IN_DAY * time;
+        case ETimeUnit.Weeks: return MS_IN_WEEK * time;
+        default: return time;
     }
 }
+
+function toSecs(time?: number, timeUnit?: ETimeUnit) {
+    if (!time || !timeUnit) {
+        return time;
+    }
+    switch (timeUnit) {
+        case ETimeUnit.Milliseconds: return Math.floor(SECONDS_IN_MS * time);
+        case ETimeUnit.Seconds: return time;
+        case ETimeUnit.Minutes: return SECONDS_IN_MINUTE * time;
+        case ETimeUnit.Hours: return SECONDS_IN_HOUR * time;
+        case ETimeUnit.Days: return SECONDS_IN_DAY * time;
+        case ETimeUnit.Weeks: return SECONDS_IN_WEEK * time;
+        default: return time;
+    }
+}
+
+function toMinutes(time?: number, timeUnit?: ETimeUnit) {
+    if (!time || !timeUnit) {
+        return time;
+    }
+    switch (timeUnit) {
+        case ETimeUnit.Milliseconds: return Math.floor(time / MS_IN_MINUTE);
+        case ETimeUnit.Seconds: return Math.floor(time / SECONDS_IN_MINUTE);
+        case ETimeUnit.Minutes: return time;
+        case ETimeUnit.Hours: return time * MINUTES_IN_HOUR;
+        case ETimeUnit.Days: return time * MINUTES_IN_DAY;
+        case ETimeUnit.Weeks: return time * MINUTES_IN_WEEK;
+    }
+}
+
+function toMinutesAndSeconds(time?: number, timeUnit: ETimeUnit = ETimeUnit.Milliseconds) {
+    if (!time) {
+        return { minutes: 0, seconds: 0 };
+    }
+
+    const minutes = toMinutes(time, timeUnit)!;
+    const seconds = toOverflowSecsFromMinute(time, timeUnit)!;
+
+    return { minutes, seconds };
+}
+
+function toOverflowSecsFromMinute(time?: number, timeUnit: ETimeUnit = ETimeUnit.Milliseconds) {
+    if (!time || !timeUnit) {
+        return time;
+    }
+    return toSecs(time, timeUnit)! % SECONDS_IN_MINUTE;
+}
+
+function computeTimeDiffInDay(timestamp: number) {
+    const singular = {
+        second: 'Shared.PeriodUnit.Singular.Second',
+        minute: 'Shared.PeriodUnit.Singular.Minute',
+        hour: 'Shared.PeriodUnit.Singular.Hour',
+        day: 'Shared.PeriodUnit.Singular.Day',
+    };
+
+    const plural = {
+        second: 'Shared.PeriodUnit.Plural.Seconds',
+        minute: 'Shared.PeriodUnit.Plural.Minutes',
+        hour: 'Shared.PeriodUnit.Plural.Hours',
+        day: 'Shared.PeriodUnit.Plural.Days',
+    };
+
+    const diffMs = Math.abs(timestamp - Date.now());
+
+    const seconds = Math.floor(diffMs / TimeUtils.ms_in_seconds);
+    const minutes = Math.floor(diffMs / TimeUtils.ms_in_minute);
+    const hours = Math.floor(diffMs / TimeUtils.ms_in_hour);
+    const days = Math.floor(diffMs / TimeUtils.ms_in_day);
+
+    if (days >= 1) {
+        return {
+            number: days,
+            text: days > 1 ? plural.day : singular.day
+        };
+    } else if (hours >= 1) {
+        return {
+            number: hours,
+            text: hours > 1 ? plural.hour : singular.hour
+        };
+    } else if (minutes >= 1) {
+        return {
+            number: minutes,
+            text: minutes > 1 ? plural.minute : singular.minute
+        };
+    } else {
+        return {
+            number: seconds,
+            text: seconds > 1 ? plural.second : singular.second
+        };
+    }
+}
+
+export const TimeUtils = {
+    days_in_week: DAYS_IN_WEEK,
+    hours_in_day: HOURS_IN_DAY,
+    minutes_in_hour: MINUTES_IN_HOUR,
+    seconds_in_minute: SECONDS_IN_MINUTE,
+    ms_in_seconds: MS_IN_SECONDS,
+    seconds_in_ms: SECONDS_IN_MS,
+    minutes_in_day: MINUTES_IN_DAY,
+    minutes_in_week: MINUTES_IN_WEEK,
+    seconds_in_hour: SECONDS_IN_HOUR,
+    seconds_in_day: SECONDS_IN_DAY,
+    seconds_in_week: SECONDS_IN_WEEK,
+    ms_in_minute: MS_IN_MINUTE,
+    ms_in_hour: MS_IN_HOUR,
+    ms_in_day: MS_IN_DAY,
+    ms_in_week: MS_IN_WEEK,
+    toMs,
+    toSecs,
+    toMinutes,
+    toMinutesAndSeconds,
+    toOverflowSecsFromMinute,
+    computeTimeDiffInDay,
+};

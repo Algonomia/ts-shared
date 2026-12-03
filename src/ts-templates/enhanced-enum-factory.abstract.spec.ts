@@ -36,7 +36,7 @@ describe('AEnhancedEnumFactory', () => {
     describe('getByTag', () => {
         it('should return all entries tagged with a given tag', () => {
             const results = EnhancedEnumFactoryMock.getByTag('aaa');
-            const ids = results.map((x: any) => x.id);
+            const ids = results.map(x => x.id);
             expect(ids).toEqual(expect.arrayContaining(['fake1', 'fake2', 'fake4']));
             expect(ids).not.toContain('fake3');
         });
@@ -50,7 +50,7 @@ describe('AEnhancedEnumFactory', () => {
         it('should return entries matching ALL tags', () => {
             const results = EnhancedEnumFactoryMock.getByTagsAnd(['aaa', 'ccc']);
             expect(results).toHaveLength(1);
-            expect(results[0].id).toBe('fake4');
+            expect(results[0]?.id).toBe('fake4');
         });
 
         it('should return empty when no entry matches all tags', () => {
@@ -61,7 +61,7 @@ describe('AEnhancedEnumFactory', () => {
     describe('getByTagsOr', () => {
         it('should return entries matching ANY tag', () => {
             const results = EnhancedEnumFactoryMock.getByTagsOr(['bbb', 'ccc']);
-            const ids = results.map((x: any) => x.id);
+            const ids = results.map(x => x.id);
             expect(ids).toEqual(expect.arrayContaining(['fake2', 'fake3', 'fake4']));
         });
     });
@@ -82,7 +82,7 @@ describe('AEnhancedEnumFactory', () => {
 
     describe('duplicate id rejection', () => {
         it('should log error and not register duplicate ids', () => {
-            const spy = jest.spyOn(console, 'error').mockImplementation();
+            const spy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
             class DuplicateTest extends AEnhancedEnumFactory {
                 static first = new DuplicateTest('dup-id');

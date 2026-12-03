@@ -1,11 +1,12 @@
-import { AlgoMulterFileValidator, IMulterFile } from './file-validator';
+import type { IMulterFile } from './file-validator';
+import { AlgoMulterFileValidator } from './file-validator';
 
 describe('AlgoMulterFileValidator', () => {
     describe('required', () => {
         const v = new AlgoMulterFileValidator({ required: true });
 
         it('should error on null', () => {
-            expect(v.checkErrors(null as any)).toContainEqual({ required: true });
+            expect(v.checkErrors(null as never)).toContainEqual({ required: true });
         });
 
         it('should error on undefined', () => {
@@ -26,7 +27,7 @@ describe('AlgoMulterFileValidator', () => {
         const v = new AlgoMulterFileValidator({});
 
         it('should accept null without error', () => {
-            expect(v.checkErrors(null as any)).toEqual([]);
+            expect(v.checkErrors(null as never)).toEqual([]);
         });
 
         it('should accept empty array without error', () => {

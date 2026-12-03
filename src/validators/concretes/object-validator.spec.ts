@@ -1,3 +1,4 @@
+import type { TAnyValidator } from '../validators.abstract';
 import { AlgoObjectValidator } from './object-validator';
 import { AlgoStringValidator } from './string-validator';
 import { AlgoNumberValidator } from './number-validator';
@@ -41,18 +42,18 @@ describe('AlgoObjectValidator', () => {
             mapKeyValidator: new Map([['name', new AlgoStringValidator({})]]),
         });
 
-        it('should accept a valid TJsonObject', () => {
+        it('should accept a valid IJsonObject', () => {
             expect(v.checkErrors({ name: 'Alice' })).toEqual([]);
         });
 
-        it('should error on non-TJsonObject values', () => {
-            const errors = v.checkErrors(42 as any);
+        it('should error on non-IJsonObject values', () => {
+            const errors = v.checkErrors(42 as never);
             expect(errors).toContainEqual({ invalidObject: true });
         });
     });
 
     describe('unauthorized keys', () => {
-        const mapKeyValidator = new Map<string, any>([
+        const mapKeyValidator = new Map<string, TAnyValidator>([
             ['name', new AlgoStringValidator({})],
             ['age', new AlgoNumberValidator({})],
         ]);
@@ -75,7 +76,7 @@ describe('AlgoObjectValidator', () => {
     });
 
     describe('missing keys', () => {
-        const mapKeyValidator = new Map<string, any>([
+        const mapKeyValidator = new Map<string, TAnyValidator>([
             ['name', new AlgoStringValidator({})],
             ['age', new AlgoNumberValidator({})],
         ]);
@@ -97,7 +98,7 @@ describe('AlgoObjectValidator', () => {
     });
 
     describe('nested value validation', () => {
-        const mapKeyValidator = new Map<string, any>([
+        const mapKeyValidator = new Map<string, TAnyValidator>([
             ['name', new AlgoStringValidator({ required: true })],
         ]);
         const v = new AlgoObjectValidator({ mapKeyValidator });

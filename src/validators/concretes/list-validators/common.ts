@@ -1,8 +1,8 @@
-import {BaseMeta} from '../../validators.abstract';
+import type {IBaseMeta} from '../../validators.abstract';
 import {NullUndefinedUtils} from '../../../utils/null-undefined';
-import isNullOrUndefined = NullUndefinedUtils.isNullOrUndefined;
+const { isNullOrUndefined } = NullUndefinedUtils;
 
-export interface ListMeta<T = string, ID = T> extends BaseMeta {
+export interface IListMeta<T = string, ID = T> extends IBaseMeta {
     list: readonly T[];
     idCallback?: (x: T) => ID;
     textCallback?: (x: T) => string;
@@ -16,9 +16,11 @@ export interface ListMeta<T = string, ID = T> extends BaseMeta {
 }
 
 export function listValueRequired<T>(value?: T | T[] | null): null | {required: boolean} {
-    if (isNullOrUndefined(value) || (Array.isArray(value) && value.length === 0)) return {
-        required: true
-    };
+    if (isNullOrUndefined(value) || (Array.isArray(value) && value.length === 0)) {
+        return {
+            required: true
+        };
+    }
     return null
 }
 

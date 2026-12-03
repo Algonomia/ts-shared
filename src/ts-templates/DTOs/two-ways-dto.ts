@@ -1,4 +1,4 @@
-import {z} from 'zod';
+import type {z} from 'zod';
 import {ABackToFrontDTO} from './back-to-front';
 import {AFrontToBackDTO} from './front-to-back';
 

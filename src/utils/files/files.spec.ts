@@ -1,4 +1,5 @@
-import { FileUtils, FileUnits } from './files';
+import type { TFileUnits } from './files';
+import { FileUtils } from './files';
 
 describe('FileUtils', () => {
     describe('getByteSize', () => {
@@ -79,7 +80,7 @@ describe('FileUtils', () => {
         });
 
         it('is the inverse of getByteSize', () => {
-            const units: FileUnits[] = ['GB', 'MB', 'KB', ''];
+            const units: TFileUnits[] = ['GB', 'MB', 'KB', ''];
             for (const unit of units) {
                 expect(FileUtils.getUnitSize(FileUtils.getByteSize(7, unit), unit)).toBe(7);
             }
@@ -92,11 +93,11 @@ describe('FileUtils', () => {
         });
 
         it('returns "0 B" for null', () => {
-            expect(FileUtils.convertFileSize(null as any)).toBe('0 B');
+            expect(FileUtils.convertFileSize(null as never)).toBe('0 B');
         });
 
         it('returns "0 B" for undefined', () => {
-            expect(FileUtils.convertFileSize(undefined as any)).toBe('0 B');
+            expect(FileUtils.convertFileSize(undefined as never)).toBe('0 B');
         });
 
         it('formats bytes', () => {

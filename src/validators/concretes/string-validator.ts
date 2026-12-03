@@ -1,9 +1,10 @@
-import {AValidator, BaseMeta} from '../validators.abstract';
+import type { IBaseMeta} from '../validators.abstract';
+import {AValidator} from '../validators.abstract';
 import {NullUndefinedUtils} from '../../utils/null-undefined';
-import isNullOrUndefined = NullUndefinedUtils.isNullOrUndefined;
+const { isNullOrUndefined } = NullUndefinedUtils;
 import {EValidatorType} from '../EValidatorType';
 
-export interface StringMeta extends BaseMeta {
+export interface IStringMeta extends IBaseMeta {
     minLength?: number;
     maxLength?: number;
     isUrl?: boolean;
@@ -11,10 +12,10 @@ export interface StringMeta extends BaseMeta {
     isPhone?: boolean;
 }
 
-export class AlgoStringValidator extends AValidator<string | null, StringMeta> {
-    readonly validator_type = EValidatorType.text;
+export class AlgoStringValidator extends AValidator<string | null, IStringMeta> {
+    readonly validatorType = EValidatorType.Text;
 
-    constructor(meta: StringMeta = {}) {
+    constructor(meta: IStringMeta = {}) {
         super(meta);
 
         if (meta.required) {
@@ -38,13 +39,15 @@ export class AlgoStringValidator extends AValidator<string | null, StringMeta> {
     }
 }
 
-const _defaultProtocol = 'https://';
+const DEFAULT_PROTOCOL = 'https://';
 function _urlValidator(allowedHosts: string[] = [], value?: string | null): null | {wrongUrl: boolean} {
     let raw = value?.trim();
-    if (!raw) return null;
+    if (!raw) {
+        return null;
+    }
 
     if (!/^[a-zA-Z][a-zA-Z\d+\-.]*:\/\//.test(raw)) {
-        raw = _defaultProtocol + raw;
+        raw = DEFAULT_PROTOCOL + raw;
     }
 
     let parsed: URL;
@@ -74,9 +77,11 @@ function _urlValidator(allowedHosts: string[] = [], value?: string | null): null
 
 function _valueRequired(s?: string | null): null | {required: boolean} {
     const value = s?.trim();
-    if (!value) return {
-        required: true
-    };
+    if (!value) {
+        return {
+            required: true
+        };
+    }
     return null
 }
 
@@ -109,7 +114,9 @@ function _maxLength(maxLength: number, s?: string | null): null | {maxlength: {r
 function _emailValidator(s?: string | null): null | {invalidEmail: boolean} {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     const value = s?.trim();
-    if (!value) return null;
+    if (!value) {
+        return null;
+    }
     return emailRegex.test(value) ? null : { invalidEmail: true };
 }
 

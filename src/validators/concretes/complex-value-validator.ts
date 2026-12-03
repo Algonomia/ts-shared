@@ -1,22 +1,29 @@
-import {ComplexValueUtils} from '../../utils/complex-value';
-import {AValidator, BaseMeta, ValidatorError} from '../validators.abstract';
+import {ComplexValueUtils} from '../../complex-values/complex-value.utils';
+import type { IBaseMeta, TValidatorError} from '../validators.abstract';
+import {AValidator} from '../validators.abstract';
 import {EValidatorType} from '../EValidatorType';
-import {EBaseTypes, EValueType, TComplexValue} from '../../interface/complex-value.interface';
-import {IScope, ITag} from '../../interface/tags';
-import {OperatorExt} from '../../interface/operators';
+import type {EBaseTypes, TComplexValue} from '../../complex-values/complex-value.interface';
+import { EValueType} from '../../complex-values/complex-value.interface';
+import type {IScope, ITag} from '../../complex-values/tags/tags';
+import {OperatorExt} from '../../complex-values/operators/operators';
 import {EValidatorErrors} from '../errors.abstract';
 import {ObjectUtils} from '../../utils/object-utils';
 
-export interface ComplexValueMeta extends BaseMeta {
-    tag_list?: ITag[];
-    scope_list?: IScope[];
-    expected_output?: EBaseTypes | null;
+interface INestedInputErrors {
+    position: number;
+    errors: TValidatorError[];
 }
 
-export class AlgoComplexValueValidator extends AValidator<TComplexValue | null, ComplexValueMeta> {
-    readonly validator_type = EValidatorType.complex_value;
+export interface IComplexValueMeta extends IBaseMeta {
+    tag_list?: ITag[];
+    scope_list?: IScope[];
+    expected_output?: EBaseTypes | null | undefined;
+}
 
-    constructor(meta: ComplexValueMeta = {}) {
+export class AlgoComplexValueValidator extends AValidator<TComplexValue | null, IComplexValueMeta> {
+    readonly validatorType = EValidatorType.ComplexValue;
+
+    constructor(meta: IComplexValueMeta = {}) {
         super(meta);
         if (meta.required) {
             this.errorCallbacks.push(_valueRequired);
@@ -32,7 +39,7 @@ export class AlgoComplexValueValidator extends AValidator<TComplexValue | null, 
         );
     }
 
-    getNestedErrorsMap(value: TComplexValue): Map<TComplexValue, ValidatorError> {
+    getNestedErrorsMap(value: TComplexValue): Map<TComplexValue, TValidatorError> {
         const errors = this.checkErrors(value);
 
         if (!errors?.length) {
@@ -42,16 +49,16 @@ export class AlgoComplexValueValidator extends AValidator<TComplexValue | null, 
         return this._buildErrorMap(value, errors);
     }
 
-    private _buildErrorMap(rootValue: TComplexValue, errors: ValidatorError[]): Map<TComplexValue, ValidatorError> {
+    private _buildErrorMap(rootValue: TComplexValue, errors: TValidatorError[]): Map<TComplexValue, TValidatorError> {
         const pathErrors = this._flattenErrorPaths(errors);
-        const errorMap = new Map<TComplexValue, ValidatorError>();
+        const errorMap = new Map<TComplexValue, TValidatorError>();
 
         for (const { path, errors: pathErrorList } of pathErrors) {
             if (pathErrorList.length === 0) {
                 continue;
             }
             const nestedValue = this._getValueAtPath(rootValue, path);
-            const mergedErrors: ValidatorError = ObjectUtils.fuseObjects(...pathErrorList.filter(x => x !== null));
+            const mergedErrors: TValidatorError = ObjectUtils.fuseObjects(...pathErrorList.filter(x => x !== null));
             if (nestedValue) {
                 errorMap.set(nestedValue, mergedErrors);
             }
@@ -71,21 +78,23 @@ export class AlgoComplexValueValidator extends AValidator<TComplexValue | null, 
             if (!args || index >= args.length) {
                 return null;
             }
-            current = args[index];
+            current = args[index]!; // index < args.length checked above
         }
 
         return current;
     }
 
-    private _flattenErrorPaths(errors: ValidatorError[], currentPath: number[] = []): Array<{ path: number[]; errors: ValidatorError[] }> {
-        const result: Array<{ path: number[]; errors: ValidatorError[] }> = [];
+    private _flattenErrorPaths(errors: TValidatorError[], currentPath: number[] = []): { path: number[]; errors: TValidatorError[] }[] {
+        const result: { path: number[]; errors: TValidatorError[] }[] = [];
 
         result.push({ path: currentPath, errors });
 
         for (const error of errors) {
-            if (!error) continue;
+            if (!error) {
+                continue;
+            }
 
-            const nestedInputErrors = error[EValidatorErrors.invalidNestedInputs] ?? [];
+            const nestedInputErrors = (error[EValidatorErrors.InvalidNestedInputs] ?? []) as INestedInputErrors[];
 
             for (const { errors: nestedErrors, position } of nestedInputErrors) {
                 const nestedPath = [...currentPath, position];
@@ -98,9 +107,11 @@ export class AlgoComplexValueValidator extends AValidator<TComplexValue | null, 
 }
 
 function _valueRequired(value?: TComplexValue | null): null | {required: boolean} {
-    if (!value) return {
-        required: true
-    };
+    if (!value) {
+        return {
+            required: true
+        };
+    }
     return null
 }
 
@@ -111,7 +122,7 @@ function _equationSchemaValidator(value?: TComplexValue | null) {
     try {
         ComplexValueUtils.ZComplexValue.parse(value)
         return null;
-    } catch (e) {
+    } catch {
         return {invalidFormat: true};
     }
 }
@@ -127,7 +138,7 @@ function _unknownOperatorValidator(value?: TComplexValue | null) {
             return {unknownOperator: true};
         }
         return null;
-    } catch (e) {
+    } catch {
         return {unknownOperator: true};
     }
 }
@@ -161,11 +172,18 @@ function _maxArgsValidator(value?: TComplexValue | null) {
     return null;
 }
 
-function _unexpectedInputs(expected_output?: null | EBaseTypes, value?: TComplexValue | null) {
+function _containsUnknownOperation(value?: TComplexValue | null): boolean {
     if (!value || value.type !== EValueType.Operation) {
+        return false;
+    }
+    return !OperatorExt.getById(value.operator_id) || (value.args ?? []).some(_containsUnknownOperation);
+}
+
+function _unexpectedInputs(expectedOutput?: null | EBaseTypes, value?: TComplexValue | null) {
+    if (!value || value.type !== EValueType.Operation || _containsUnknownOperation(value)) {
         return null;
     }
-    const inputs = ComplexValueUtils.operatorValueExpectedInputs(value, expected_output);
+    const inputs = ComplexValueUtils.operatorValueExpectedInputs(value, expectedOutput);
     const args = value?.args ?? [];
     const argsExpectedOutputs = args.map(
         (x, i) => ComplexValueUtils.complexValueExpectedOutput(x, inputs[i])
@@ -179,23 +197,23 @@ function _unexpectedInputs(expected_output?: null | EBaseTypes, value?: TComplex
     return {wrongInputs: {positions: wrongInputPosition.join(', ')}};
 }
 
-function _unexpectedOutput(expected_output?: null | EBaseTypes, value?: TComplexValue | null) {
-    if (!expected_output || !value) {
+function _unexpectedOutput(expectedOutput?: null | EBaseTypes, value?: TComplexValue | null) {
+    if (!expectedOutput || !value || _containsUnknownOperation(value)) {
         return null;
     }
-    const output = ComplexValueUtils.complexValueExpectedOutput(value, expected_output);
-    if (expected_output !== output) {
-        return {unexpectedOutput: {expected_output, output}};
+    const output = ComplexValueUtils.complexValueExpectedOutput(value, expectedOutput);
+    if (expectedOutput !== output) {
+        return {unexpectedOutput: {expected_output: expectedOutput, output}};
     }
     return null;
 }
 
 function _invalidNestedValues(
-    expected_output: EBaseTypes | null,
-    tag_list: ITag[],
-    scope_list: IScope[],
+    expectedOutput: EBaseTypes | null,
+    tagList: ITag[],
+    scopeList: IScope[],
     value?: TComplexValue | null
-): { invalidNestedInputs: { position: number, errors: ValidatorError[] }[] } | null {
+): { invalidNestedInputs: INestedInputErrors[] } | null {
     if (!value) {
         return null;
     }
@@ -204,15 +222,15 @@ function _invalidNestedValues(
         return null;
     }
 
-    const expectedInputs = ComplexValueUtils.operatorValueExpectedInputs(value, expected_output);
-    const nestedInputErrors: { position: number, errors: ValidatorError[] }[] = [];
+    const expectedInputs = _containsUnknownOperation(value) ? [] : ComplexValueUtils.operatorValueExpectedInputs(value, expectedOutput);
+    const nestedInputErrors: INestedInputErrors[] = [];
 
     const args = value?.args ?? [];
     for (let i = 0; i < args.length; i++) {
         const arg = args[i];
         const expectedInput = expectedInputs[i];
 
-        const validator = new AlgoComplexValueValidator({ expected_output: expectedInput, tag_list: tag_list, scope_list: scope_list });
+        const validator = new AlgoComplexValueValidator({ expected_output: expectedInput, tag_list: tagList, scope_list: scopeList });
         const nestedErrors = validator.checkErrors(arg);
         if (!nestedErrors?.length) {
             continue;

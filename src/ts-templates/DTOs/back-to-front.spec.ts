@@ -2,13 +2,13 @@ import { z } from 'zod';
 import { ABackToFrontDTO } from './back-to-front';
 
 const TestSchema = z.object({ id: z.number(), name: z.string() });
-type Back = z.infer<typeof TestSchema>;
-interface Front { label: string; }
+type TBack = z.infer<typeof TestSchema>;
+interface IFront { label: string; }
 
-class TestBackToFrontDTO extends ABackToFrontDTO<Back, Front, typeof TestSchema> {
+class TestBackToFrontDTO extends ABackToFrontDTO<TBack, IFront, typeof TestSchema> {
     readonly uri = '/test';
     protected __schema = TestSchema;
-    protected __toFront(xs: Back[]): Front[] {
+    protected __toFront(xs: TBack[]): IFront[] {
         return xs.map(x => ({ label: `${x.id}-${x.name}` }));
     }
 }
@@ -27,10 +27,10 @@ describe('ABackToFrontDTO', () => {
         });
 
         it('returns empty array when any item fails schema validation', () => {
-            jest.spyOn(console, 'error').mockImplementation();
-            const result = dto.toFront([{ id: 1, name: 'valid' }, { id: 'bad' } as any]);
+            vi.spyOn(console, 'error').mockImplementation(() => undefined);
+            const result = dto.toFront([{ id: 1, name: 'valid' }, { id: 'bad' } as never]);
             expect(result).toEqual([]);
-            (console.error as jest.Mock).mockRestore();
+            vi.mocked(console.error).mockRestore();
         });
 
         it('returns empty array for empty input', () => {

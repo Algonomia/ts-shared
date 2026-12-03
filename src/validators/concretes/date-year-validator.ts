@@ -1,16 +1,17 @@
-import {AValidator, BaseMeta} from '../validators.abstract';
+import type { IBaseMeta} from '../validators.abstract';
+import {AValidator} from '../validators.abstract';
 import {EValidatorType} from '../EValidatorType';
 
-export interface DateYearMeta extends BaseMeta {
+export interface IDateYearMeta extends IBaseMeta {
     minYear?: number;
     maxYear?: number;
     columnsDisplayed?: number;
 }
 
-export class AlgoDateYearValidator extends AValidator<Date | null, DateYearMeta> {
-    readonly validator_type = EValidatorType.date_year;
+export class AlgoDateYearValidator extends AValidator<Date | null, IDateYearMeta> {
+    readonly validatorType = EValidatorType.DateYear;
 
-    constructor(meta: DateYearMeta = {}) {
+    constructor(meta: IDateYearMeta = {}) {
         super(meta);
         if (meta.required) {
             this.errorCallbacks.push(_valueRequired);
@@ -25,9 +26,11 @@ export class AlgoDateYearValidator extends AValidator<Date | null, DateYearMeta>
 }
 
 function _valueRequired(value?: Date | null): null | {required: boolean} {
-    if (!value) return {
-        required: true
-    };
+    if (!value) {
+        return {
+            required: true
+        };
+    }
     return null
 }
 
