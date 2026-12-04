@@ -1,6 +1,6 @@
 {
   "name": "@algonomia/ts-shared",
-  "version": "1.4.3",
+  "version": "1.4.4",
   "type": "module",
   "sideEffects": false,
   "exports": {
