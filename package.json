@@ -1,6 +1,6 @@
 {
   "name": "@algonomia/ts-shared",
-  "version": "1.4.4",
+  "version": "1.4.6",
   "type": "module",
   "sideEffects": false,
   "exports": {
@@ -29,7 +29,7 @@
   },
   "keywords": [],
   "author": "Algonomia - Youssef BALMA",
-  "license": "AGPL-3.0-or-later",
+  "license": "AGPL-3.0-only",
   "description": "",
   "publishConfig": {
     "access": "public"
